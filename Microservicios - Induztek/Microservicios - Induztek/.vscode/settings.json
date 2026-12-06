@@ -1,0 +1,5 @@
+{
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "explorer.compactFolders": true,
+    "java.dependency.packagePresentation": "hierarchical"
+}

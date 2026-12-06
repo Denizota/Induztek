@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "232285400529",
+    "project_id": "induztek",
+    "storage_bucket": "induztek.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:232285400529:android:9aa4e4a941420335aec4f0",
+        "android_client_info": {
+          "package_name": "cl.duoc.induztek"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "232285400529-uh9b353ib4ulksautrt38244sg643kul.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "cl.duoc.induztek",
+            "certificate_hash": "2cadfb4c811d73fcda100549795a4ad8d13ec23f"
+          }
+        },
+        {
+          "client_id": "232285400529-bfbh0ob7gpcshc769l001p31lq0tcrmv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAo-2yvgHajaH1ej03GROkTEOtY2rnzeeQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "232285400529-bfbh0ob7gpcshc769l001p31lq0tcrmv.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
