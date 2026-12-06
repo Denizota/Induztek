@@ -29,6 +29,7 @@ internal class SubidaRemota(
     private var usuariosDelServidor: List<UsuarioRemoto>? = null
 
     private class CorteRed : Exception()
+    private class ConflictoIdRemoto : Exception()
 
     fun drenar(): Boolean {
         usuariosDelServidor = null
@@ -36,6 +37,8 @@ internal class SubidaRemota(
             try {
                 aplicar(cambio)
             } catch (error: CorteRed) {
+                return false
+            } catch (error: ConflictoIdRemoto) {
                 return false
             }
             baseDatos.borrarCambio(cambio.idCambio)
@@ -92,21 +95,27 @@ internal class SubidaRemota(
             remotas = pedir(api.visitas()) ?: emptyList()
             visitasDelServidor = remotas
         }
-        for (remota in remotas) {
-            if (remota.idInstalacion == local.entero("id_instalacion") &&
-                remota.fecha == local.texto("fecha") &&
-                (remota.tipoVisita ?: "") == local.texto("tipo_visita") &&
-                remota.idIngenieroCargo == local.enteroSiHay("id_ingeniero_cargo")
-            ) {
-                val id = remota.id ?: continue
-                baseDatos.fijarIdRemoto("visita", "id_visita", idVisita, id)
-                return id
-            }
-        }
+
         for (remota in remotas) {
             if (remota.numeroOt == local.texto("numero_ot")) {
                 val id = remota.id ?: continue
+                if (baseDatos.fijarIdRemoto("visita", "id_visita", idVisita, id)) {
+                    return id
+                }
+            }
+        }
+
+        val candidatas = remotas.filter { remota ->
+            remota.idInstalacion == local.entero("id_instalacion") &&
+                    remota.fecha == local.texto("fecha") &&
+                    (remota.tipoVisita ?: "") == local.texto("tipo_visita") &&
+                    remota.idIngenieroCargo == local.enteroSiHay("id_ingeniero_cargo")
+        }
+        if (candidatas.size == 1) {
+            val id = candidatas[0].id
+            if (id != null &&
                 baseDatos.fijarIdRemoto("visita", "id_visita", idVisita, id)
+            ) {
                 return id
             }
         }
@@ -170,8 +179,7 @@ internal class SubidaRemota(
         val deLaVisita = pedir(api.protocolos(idVisitaRemota, null)) ?: emptyList()
         for (remoto in deLaVisita) {
             if (remoto.idEquipo == idEquipo) {
-                fijarProtocolo(idProtocolo, remoto)
-                return remoto.id
+                return if (fijarProtocolo(idProtocolo, remoto)) remoto.id else null
             }
         }
 
@@ -196,8 +204,7 @@ internal class SubidaRemota(
                 val repetidos = pedir(api.protocolos(idVisitaRemota, null)) ?: return null
                 for (remoto in repetidos) {
                     if (remoto.idEquipo == idEquipo) {
-                        fijarProtocolo(idProtocolo, remoto)
-                        return remoto.id
+                        return if (fijarProtocolo(idProtocolo, remoto)) remoto.id else null
                     }
                 }
             }
@@ -205,13 +212,12 @@ internal class SubidaRemota(
         }
 
         val creado = respuesta ?: return null
-        fijarProtocolo(idProtocolo, creado)
-        return creado.id
+        return if (fijarProtocolo(idProtocolo, creado)) creado.id else null
     }
 
-    private fun fijarProtocolo(idProtocolo: Int, remoto: ProtocoloApi) {
-        val idRemoto = remoto.id ?: return
-        val valores = mutableMapOf<String, Any?>("id_remoto" to idRemoto)
+    private fun fijarProtocolo(idProtocolo: Int, remoto: ProtocoloApi): Boolean {
+        val idRemoto = remoto.id ?: return false
+        val valores = mutableMapOf<String, Any?>()
         val numero = remoto.numero
         if (!numero.isNullOrBlank()) {
             val local = baseDatos.fila(
@@ -226,7 +232,13 @@ internal class SubidaRemota(
                 if (ocupado == null) valores["numero"] = numero
             }
         }
-        baseDatos.actualizar("protocolo", valores, "id_protocolo=?", listOf(idProtocolo))
+        if (!baseDatos.fijarIdRemoto("protocolo", "id_protocolo", idProtocolo, idRemoto)) {
+            throw ConflictoIdRemoto()
+        }
+        if (valores.isNotEmpty()) {
+            baseDatos.actualizar("protocolo", valores, "id_protocolo=?", listOf(idProtocolo))
+        }
+        return true
     }
 
     private fun subirPruebas(idProtocolo: Int) {

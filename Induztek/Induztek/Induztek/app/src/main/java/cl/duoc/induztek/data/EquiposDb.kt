@@ -11,8 +11,8 @@ private const val COLUMNAS_EQUIPO =
             "e.corriente_nominal_a,e.max_contactos_uohm,e.observaciones,i.nombre AS instalacion"
 
 private const val DESDE_EQUIPO =
-    " FROM equipo e JOIN tipo_equipo t ON t.id_tipo_equipo=e.id_tipo_equipo " +
-            "JOIN instalacion i ON i.id_instalacion=e.id_instalacion "
+    " FROM equipo e LEFT JOIN tipo_equipo t ON t.id_tipo_equipo=e.id_tipo_equipo " +
+            "LEFT JOIN instalacion i ON i.id_instalacion=e.id_instalacion "
 
 fun InduztekDbHelper.listarEquipos(): List<Equipo> {
     val lista = mutableListOf<Equipo>()

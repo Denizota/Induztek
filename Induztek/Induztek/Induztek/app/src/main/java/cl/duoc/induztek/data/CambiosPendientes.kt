@@ -87,6 +87,18 @@ internal fun InduztekDbHelper.idRemotoDe(tabla: String, clave: String, idLocal: 
     return registro.enteroSiHay("id_remoto")
 }
 
-internal fun InduztekDbHelper.fijarIdRemoto(tabla: String, clave: String, idLocal: Int, idRemoto: Int) {
-    actualizar(tabla, mapOf("id_remoto" to idRemoto), "$clave=?", listOf(idLocal))
+internal fun InduztekDbHelper.fijarIdRemoto(
+    tabla: String,
+    clave: String,
+    idLocal: Int,
+    idRemoto: Int
+): Boolean {
+
+    val propietario = fila(
+        "SELECT $clave FROM $tabla WHERE id_remoto=? AND $clave<>? LIMIT 1",
+        listOf(idRemoto, idLocal)
+    )
+    if (propietario != null) return false
+
+    return actualizar(tabla, mapOf("id_remoto" to idRemoto), "$clave=?", listOf(idLocal))
 }

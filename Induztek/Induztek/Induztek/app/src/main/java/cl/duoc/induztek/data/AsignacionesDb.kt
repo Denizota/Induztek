@@ -72,9 +72,11 @@ private fun InduztekDbHelper.visitaDeLaTarea(idInstalacion: Int, idIngeniero: In
 
     val registro = fila("SELECT id_ingeniero_cargo FROM visita WHERE id_visita=?", listOf(abierta))
     val aCargo = registro?.enteroSiHay("id_ingeniero_cargo")
-    if (aCargo == null) {
-        actualizar("visita", mapOf("id_ingeniero_cargo" to idIngeniero), "id_visita=?", listOf(abierta))
-    } else if (aCargo != idIngeniero) {
+    if (aCargo != idIngeniero) {
+        if (aCargo == null) {
+            actualizar("visita", mapOf("id_ingeniero_cargo" to idIngeniero), "id_visita=?", listOf(abierta))
+        }
+
         ejecutar(
             "INSERT OR IGNORE INTO visita_participante(id_visita,id_usuario) VALUES(?,?)",
             listOf(abierta, idIngeniero)

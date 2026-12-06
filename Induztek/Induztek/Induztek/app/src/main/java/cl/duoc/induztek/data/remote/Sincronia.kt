@@ -197,7 +197,7 @@ object Sincronia {
 
         } catch (error: IOException) {
             throw CorteDescarga(
-                "Sin conexión a internet. Revisa tu red e inténtalo de nuevo."
+                "Sin conexión a internet o a la base de datos. Revisa tus conexiones inténtalo de nuevo."
             )
         }
     }
@@ -220,7 +220,7 @@ object Sincronia {
 
         } catch (error: IOException) {
             throw CorteDescarga(
-                "Sin conexión a internet. Revisa tu red e inténtalo de nuevo."
+                "Sin conexión a internet o a la base de datos. Revisa tus conexiones inténtalo de nuevo."
             )
         }
     }

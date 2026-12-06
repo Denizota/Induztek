@@ -37,7 +37,7 @@ fun InduztekDbHelper.listarTareasInicio(antiguos: Boolean, idIngeniero: Int? = n
                 filtro +
                 " ORDER BY p.fecha_hora_prueba DESC"
     } else {
-        "SELECT e.id_equipo,v.id_visita AS id_visita,te.nombre AS tipo,i.nombre AS instalacion,e.numero_serie," +
+        "SELECT e.id_equipo,v.id_visita AS id_visita,e.tag,te.nombre AS tipo,i.nombre AS instalacion,e.numero_serie," +
                 "IFNULL(p.numero,'') AS numero,IFNULL(p.estado,'') AS estado," +
                 "strftime('%d-%m-%Y',v.fecha) AS fecha, " +
                 "CASE WHEN p.estado IN ('REGISTRADO','OBSERVADO') AND substr(p.fecha_hora_prueba,1,10)<date('now','localtime') THEN 1 ELSE 0 END AS atrasado, " +

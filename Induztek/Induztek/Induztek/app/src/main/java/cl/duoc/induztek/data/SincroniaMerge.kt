@@ -75,9 +75,11 @@ private fun InduztekDbHelper.mezclarCatalogo(paquete: PaqueteRemoto) {
     }
     for (equipo in paquete.equipos) {
         val id = equipo.id ?: continue
+        val tag = equipo.tag?.takeIf { it.isNotBlank() }
+            ?: fila("SELECT tag FROM equipo WHERE id_equipo=?", listOf(id))?.texto("tag").orEmpty()
         val valores = mapOf(
             "id_instalacion" to (equipo.idInstalacion ?: 0),
-            "tag" to (equipo.tag ?: ""),
+            "tag" to tag,
             "id_tipo_equipo" to (equipo.idTipoEquipo ?: 0),
             "marca" to (equipo.marca ?: ""),
             "modelo" to (equipo.modelo ?: ""),

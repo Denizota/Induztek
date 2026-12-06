@@ -13,7 +13,7 @@ val localProperties = Properties().apply {
 }
 
 val apiUrl = providers.gradleProperty("API_URL")
-    .orElse(localProperties.getProperty("API_URL", "http://192.168.1.97:8080/"))
+    .orElse(localProperties.getProperty("API_URL", "http://192.168.1.87:8080/"))
     .get()
     .removeSuffix("/") + "/"
 
